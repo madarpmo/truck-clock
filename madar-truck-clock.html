@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدار | أوقات منع شاحنات النقل الثقيل</title>
+  <meta name="theme-color" content="#223267" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #223267;
+      --teal: #6aa9b6;
+      --orange: #ec6d4c;
+      --ink: #223267;
+      --muted: #5c6b86;
+      --line: rgba(34, 50, 103, 0.12);
+      --red: #d64545;
+      --green: #1f9d64;
+      --shadow: 0 18px 50px rgba(34, 50, 103, 0.12);
+      --card: #ffffff;
+      --bg: #f3f5f9;
+      --clock-face: #ffffff;
+      --clock-ring: #223267;
+    }
+    [data-theme="dark"] {
+      --ink: #f4f6fb;
+      --muted: #9aa8c2;
+      --line: rgba(236, 109, 76, 0.18);
+      --card: #182238;
+      --bg: #0e1424;
+      --clock-face: #15203a;
+      --clock-ring: #ec6d4c;
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: "Readex Pro", "IBM Plex Sans Arabic", sans-serif;
+      background:
+        radial-gradient(900px 420px at 100% -10%, rgba(236,109,76,.10), transparent 50%),
+        radial-gradient(700px 380px at -10% 110%, rgba(106,169,182,.16), transparent 46%),
+        var(--bg);
+      color: var(--ink);
+      transition: background .35s ease, color .35s ease;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 16px 48px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 220px; }
+    .logo-slot { display: flex; align-items: center; }
+    .logo-slot img { height: 52px; max-width: 220px; object-fit: contain; display: block; }
+    .brand-text h1 { font-size: 1.12rem; font-weight: 700; }
+    .brand-text p { color: var(--muted); font-size: .84rem; margin-top: 2px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn, .toggle {
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .84rem; cursor: pointer;
+    }
+    .toggle.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    [data-theme="dark"] .toggle.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .icon-btn { width: 42px; height: 42px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .icon-btn .sun { display: none; }
+    [data-theme="dark"] .icon-btn .moon { display: none; }
+    [data-theme="dark"] .icon-btn .sun { display: block; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .pick-hero { text-align: center; padding: 18px 8px 8px; }
+    .pick-hero h2 { font-size: clamp(1.4rem, 3vw, 2rem); margin-bottom: 8px; }
+    .pick-hero p { color: var(--muted); line-height: 1.8; max-width: 640px; margin: 0 auto; }
+    .city-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 22px 0 16px;
+    }
+    .city-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+      padding: 28px 18px; text-align: center; cursor: pointer; box-shadow: var(--shadow);
+      min-height: 110px; display: grid; place-items: center;
+    }
+    .city-card:hover { border-color: var(--orange); transform: translateY(-2px); transition: .2s ease; }
+    .city-card .tag {
+      align-self: flex-start; font-size: .72rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(31,157,100,.12); color: var(--green); font-weight: 600;
+    }
+    .city-card.alt .tag { background: rgba(236,109,76,.12); color: var(--orange); }
+    .city-card h3 { font-size: 1.2rem; }
+    .city-card p { color: var(--muted); font-size: .84rem; line-height: 1.7; }
+    .layers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 18px 0 8px;
+    }
+    .layer {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      padding: 16px 16px 14px;
+    }
+    .layer b { display: block; margin-bottom: 6px; }
+    .layer p { color: var(--muted); font-size: .84rem; line-height: 1.75; }
+    .season-note {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+      padding: 16px 18px; color: var(--muted); font-size: .86rem; line-height: 1.8;
+      margin-top: 12px;
+    }
+    @media (max-width: 980px) { .layers { grid-template-columns: 1fr; } }
+
+    .layout { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 28px;
+      padding: 22px; box-shadow: var(--shadow);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      gap: 22px 28px; align-items: center;
+    }
+    .clock-box { display: grid; place-items: center; min-width: 0; width: 100%; overflow: hidden; }
+    .clock { width: min(100%, 380px); max-width: 100%; aspect-ratio: 1; position: relative; }
+    .clock svg { width: 100%; height: 100%; color: var(--navy); display: block; }
+    [data-theme="dark"] .clock svg { color: #f4f6fb; }
+    .digital-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: relative; z-index: 2; }
+    .digital-wrap { text-align: center; }
+    .digital-12 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 700; direction: ltr; }
+    .ampm { color: var(--orange); font-size: .72em; margin-right: 6px; }
+    .digital-24 { margin-top: 4px; font-size: 1.35rem; font-weight: 600; direction: ltr; color: var(--navy); letter-spacing: .08em; }
+    [data-theme="dark"] .digital-24 { color: var(--teal); }
+    .digital-24 span { color: var(--muted); font-size: .72rem; letter-spacing: .16em; display: block; font-weight: 500; margin-top: 2px; }
+    .meta { text-align: center; color: var(--muted); font-size: .9rem; line-height: 1.7; }
+    .status {
+      border-radius: 22px; padding: 18px 16px; text-align: center; min-height: 150px;
+      display: flex; flex-direction: column; justify-content: center; gap: 6px; border: 1px solid transparent;
+    }
+    .status.ban { background: rgba(214,69,69,.10); border-color: rgba(214,69,69,.28); }
+    .status.ok { background: rgba(31,157,100,.10); border-color: rgba(31,157,100,.28); }
+    .status.info { background: rgba(106,169,182,.12); border-color: rgba(106,169,182,.28); }
+    .status .label { font-size: .78rem; color: var(--muted); }
+    .status .title { font-size: 1.38rem; font-weight: 700; line-height: 1.35; }
+    .status.ban .title { color: var(--red); }
+    .status.ok .title { color: var(--green); }
+    .countdown { direction: ltr; font-weight: 600; font-size: 1.05rem; }
+    .side { display: flex; flex-direction: column; gap: 16px; }
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+    .section-title h2 { font-size: 1.02rem; }
+    .legend { display: flex; gap: 12px; font-size: .78rem; color: var(--muted); flex-wrap: wrap; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-left: 6px; }
+    .dot.red { background: var(--red); }
+    .dot.green { background: var(--green); }
+    .dot.am { background: var(--orange); }
+    .dot.pm { background: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 500; text-align: right; }
+    .timeline { direction: ltr; margin: 4px 0 12px; }
+    .hour-scale {
+      display: flex; justify-content: space-between; font-size: .68rem; color: var(--muted);
+      font-variant-numeric: tabular-nums; margin-bottom: 6px; font-weight: 600;
+    }
+    .bar { height: 14px; border-radius: 999px; overflow: hidden; display: flex; direction: ltr; background: rgba(34,50,103,.06); position: relative; }
+    .now-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--orange); transform: translateX(-1px); }
+    .note { color: var(--muted); font-size: .82rem; line-height: 1.75; }
+    .note a { color: var(--orange); }
+    .banner {
+      border-radius: 16px; padding: 10px 14px; font-size: .84rem; line-height: 1.7;
+      background: rgba(106,169,182,.12); margin-bottom: 12px;
+    }
+    .banner.ramadan { background: rgba(236,109,76,.12); }
+    .banner.hajj { background: rgba(34,50,103,.08); }
+    footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: .76rem; line-height: 1.8; }
+    .hidden { display: none !important; }
+    @media (max-width: 980px) {
+      .layout, .hero, .city-grid { grid-template-columns: 1fr; }
+      .clock { width: min(100%, 340px); }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo-slot">
+          <img src="logo.png" alt="مدار" />
+        </div>
+        <div class="brand-text">
+          <h1>مدار — منصة لوجستية</h1>
+          <p id="headerSub">أوقات منع شاحنات النقل الثقيل</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="btn hidden" id="backBtn" type="button">تغيير المدينة</button>
+        <button class="toggle active hidden" id="typeGeneral" type="button">نقل ثقيل عام</button>
+        <button class="toggle hidden" id="typeService" type="button">شاحنات خدمية</button>
+        <button class="btn icon-btn" id="themeBtn" type="button" aria-label="تبديل النهار والليل">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7.5 7.5 0 1 0 21 14.3Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="screen active" id="screenPick">
+      <div class="pick-hero">
+        <h2>اختر مدينتك</h2>
+      </div>
+      <div class="city-grid">
+        <article class="city-card" data-city="riyadh"><h3>الرياض</h3></article>
+        <article class="city-card" data-city="jeddah"><h3>جدة</h3></article>
+        <article class="city-card" data-city="eastern"><h3>المنطقة الشرقية</h3></article>
+        <article class="city-card" data-city="makkah"><h3>مكة المكرمة</h3></article>
+        <article class="city-card" data-city="madinah"><h3>المدينة المنورة</h3></article>
+      </div>
+    </section>
+
+    <section class="screen" id="screenApp">
+      <div class="layout">
+        <section class="card hero">
+          <div class="clock-box">
+            <div class="clock">
+              <svg viewBox="0 0 400 400">
+                <circle cx="200" cy="200" r="188" fill="var(--clock-face)" stroke="var(--clock-ring)" stroke-width="4"/>
+                <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(106,169,182,.25)" stroke-width="10"/>
+                <g id="pmArc"></g>
+                <g id="amArc"></g>
+                <g id="ticks"></g>
+                <circle cx="200" cy="200" r="7" fill="#ec6d4c"/>
+                <line id="hourHand" x1="200" y1="200" x2="200" y2="118" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+                <line id="minuteHand" x1="200" y1="200" x2="200" y2="78" stroke="#6aa9b6" stroke-width="5" stroke-linecap="round"/>
+                <line id="secondHand" x1="200" y1="216" x2="200" y2="64" stroke="#ec6d4c" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="digital-col">
+            <div class="digital-wrap">
+              <div class="digital-12" id="digital12">12:00:00 <span class="ampm">م</span></div>
+              <div class="digital-24" id="digital24">00:00:00<span>نظام 24:00 · توقيت الرياض</span></div>
+            </div>
+            <div class="meta">
+              <div id="dateLine">—</div>
+              <div id="dayLine">—</div>
+            </div>
+            <div class="status ban" id="statusBox">
+              <div class="label">الحالة الآن</div>
+              <div class="title" id="statusTitle">جاري التحديث</div>
+              <div class="note" id="statusSub">نحسب الوقت حسب توقيت الرياض</div>
+              <div class="countdown" id="countdown">--:--:--</div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="card">
+            <div class="section-title">
+              <h2 id="tableTitle">جدول اليوم</h2>
+              <div class="legend">
+                <span><i class="dot red"></i>منع</span>
+                <span><i class="dot green"></i>سماح</span>
+              </div>
+            </div>
+            <div class="banner" id="seasonBanner"></div>
+            <div id="todayBars"></div>
+            <div class="legend" id="clockLegend" style="margin:10px 0 6px">
+              <span><i class="dot am"></i>القوس الداخلي: صباحًا</span>
+              <span><i class="dot pm"></i>القوس الخارجي: مساءً</span>
+            </div>
+            <table>
+              <thead><tr><th>اليوم</th><th>فترات المنع</th></tr></thead>
+              <tbody id="schedBody"></tbody>
+            </table>
+            <p class="note" id="sourceNote" style="margin-top:10px"></p>
+          </section>
+
+          <section class="card" id="specialCard">
+            <div class="section-title"><h2>اليومي + الموسمي</h2></div>
+            <p class="note"><b>ساعات يومية:</b> الجدول المعروض الآن هو منع الأيام العادية لهذه المدينة.</p>
+            <p class="note" id="specialNote"></p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <footer>
+      أداة إرشادية من مدار. الاعتماد النهائي على إعلانات الإدارة العامة للمرور ومنصة التصاريح tep.sa ومنصة لوجستي.
+      Transforming. The Future Of Logistics
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    const TZ = "Asia/Riyadh";
+    const DAY_NAMES = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+
+    const SEASONS = [
+      { id: "ramadan", label: "جدول رمضان", start: "2026-02-18", end: "2026-03-20" },
+      { id: "hajj", label: "موسم الحج", start: "2026-05-18", end: "2026-06-05" }
+    ];
+
+    const wk = (sunThu, friSat) => ({
+      0: sunThu, 1: sunThu, 2: sunThu, 3: sunThu, 4: sunThu, 5: friSat, 6: friSat
+    });
+    const iv = (a,b) => ({ start: a, end: b });
+
+    const CITIES = {
+      riyadh: {
+        name: "الرياض",
+        mode: "clock",
+        source: "المصدر: صفحة مرور الرياض — أحد إلى خميس 6ص–9م، جمعة وسبت 5م–9م. جدول رمضان حسب إعلان المرور 1447هـ.",
+        regular: {
+          general: { label: "شاحنات النقل الثقيل", days: wk([iv("06:00","21:00")],[iv("17:00","21:00")]) },
+          service: { label: "الشاحنات الخدمية", days: wk([iv("06:00","09:00"),iv("15:00","18:00")],[iv("16:00","22:00")]) }
+        },
+        ramadan: {
+          general: { label: "شاحنات النقل الثقيل · رمضان", days: wk([iv("08:00","01:00")],[iv("15:00","02:00")]) },
+          service: { label: "الشاحنات الخدمية · رمضان", days: wk([iv("08:00","11:00"),iv("15:00","18:00")],[iv("15:00","22:00")]) }
+        }
+      },
+      jeddah: {
+        name: "جدة",
+        mode: "clock",
+        source: "المصدر: إعلانات المرور لجدة. وايتات التحلية وضواغط النظافة مستثناة. الخميس يمتد المنع الليلي حتى 3ص.",
+        regular: {
+          general: { label: "شاحنات النقل الثقيل", days: {
+            0: [iv("09:00","19:00"), iv("21:00","01:00")],
+            1: [iv("09:00","19:00"), iv("21:00","01:00")],
+            2: [iv("09:00","19:00"), iv("21:00","01:00")],
+            3: [iv("09:00","19:00"), iv("21:00","01:00")],
+            4: [iv("09:00","19:00"), iv("21:00","03:00")],
+            5: [iv("16:00","19:00"), iv("21:00","03:00")],
+            6: [iv("16:00","19:00"), iv("21:00","01:00")]
+          }},
+          service: { label: "التحلية والنظافة", days: { 0:[],1:[],2:[],3:[],4:[],5:[],6:[] } }
+        },
+        ramadan: {
+          general: { label: "شاحنات النقل الثقيل · رمضان", days: {
+            0: [iv("09:00","19:00"), iv("21:00","01:00")],
+            1: [iv("09:00","19:00"), iv("21:00","01:00")],
+            2: [iv("09:00","19:00"), iv("21:00","01:00")],
+            3: [iv("09:00","19:00"), iv("21:00","01:00")],
+            4: [iv("09:00","19:00"), iv("21:00","03:00")],
+            5: [iv("16:00","19:00"), iv("21:00","03:00")],
+            6: [iv("16:00","19:00"), iv("21:00","01:00")]
+          }},
+          service: { label: "التحلية والنظافة", days: { 0:[],1:[],2:[],3:[],4:[],5:[],6:[] } }
+        }
+      },
+      eastern: {
+        name: "المنطقة الشرقية",
+        mode: "clock",
+        source: "المصدر: إعلان مرور الشرقية للدمام والخبر والظهران. الدخول أثناء المنع عبر حجز موعد في logisti.sa.",
+        regular: {
+          general: { label: "شاحنات النقل الثقيل", days: wk([iv("09:00","11:00"),iv("15:00","18:00"),iv("21:00","24:00")],[iv("15:00","18:00"),iv("21:00","24:00")]) },
+          service: { label: "الشاحنات المصرح لها", days: { 0:[],1:[],2:[],3:[],4:[],5:[],6:[] } }
+        },
+        ramadan: {
+          general: { label: "شاحنات النقل الثقيل · رمضان", days: wk([iv("09:00","11:00"),iv("15:00","18:00"),iv("21:00","24:00")],[iv("15:00","18:00"),iv("21:00","24:00")]) },
+          service: { label: "الشاحنات المصرح لها", days: { 0:[],1:[],2:[],3:[],4:[],5:[],6:[] } }
+        }
+      },
+      makkah: {
+        name: "مكة المكرمة",
+        mode: "clock",
+        source: "مرجع تشغيلي لأيام العادية: فترات الذروة داخل أحياء مكة. إعلانات المرور الوطنية كحزمة مدن تذكر الرياض وجدة والشرقية فقط، لذلك يعتمد هذا الجدول حتى صدور تعميم مرور مكة. طريق السيل الكبير له منع إضافي الخميس والسبت.",
+        regular: {
+          general: { label: "شاحنات النقل الثقيل", days: wk([iv("06:00","09:00"),iv("12:00","15:00"),iv("17:00","23:00")],[iv("16:00","23:00")]) },
+          service: { label: "الشاحنات الخدمية", days: wk([iv("07:00","09:00"),iv("16:00","19:00")],[iv("16:00","19:00")]) }
+        },
+        ramadan: {
+          general: { label: "نقل ثقيل · رمضان/مواسم", days: wk([iv("06:00","09:00"),iv("12:00","15:00"),iv("16:00","01:00")],[iv("16:00","01:00")]) },
+          service: { label: "خدمية · رمضان/مواسم", days: wk([iv("07:00","09:00"),iv("16:00","19:00")],[iv("16:00","22:00")]) }
+        }
+      },
+      madinah: {
+        name: "المدينة المنورة",
+        mode: "clock",
+        source: "مرجع تشغيلي متداول لأيام العادية: 6–9 ص، 12–3 م، 5–11 م. لم يظهر في حزمة المرور الوطنية مع الرياض وجدة والشرقية، ويُستخدم هنا كجدول تشغيلي حتى تأكيد مرور المدينة.",
+        regular: {
+          general: { label: "شاحنات النقل الثقيل", days: wk([iv("06:00","09:00"),iv("12:00","15:00"),iv("17:00","23:00")],[iv("06:00","09:00"),iv("12:00","15:00"),iv("17:00","23:00")]) },
+          service: { label: "الشاحنات الخدمية", days: wk([iv("07:00","09:00"),iv("16:00","19:00")],[iv("16:00","19:00")]) }
+        },
+        ramadan: {
+          general: { label: "نقل ثقيل · رمضان/مواسم", days: wk([iv("06:00","09:00"),iv("12:00","15:00"),iv("16:00","01:00")],[iv("16:00","01:00")]) },
+          service: { label: "خدمية · رمضان/مواسم", days: wk([iv("07:00","09:00"),iv("16:00","19:00")],[iv("16:00","22:00")]) }
+        }
+      }
+    };
+
+    let cityId = null;
+    let truckType = "general";
+
+    function nowRiyadh() {
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+        }).formatToParts(new Date());
+        const g = {};
+        parts.forEach(p => { if (p.type !== "literal") g[p.type] = p.value; });
+        return new Date(+g.year, +g.month - 1, +g.day, +g.hour, +g.minute, +g.second);
+      } catch (e) { return new Date(); }
+    }
+    function ymd(date) {
+      return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    }
+    function activeSeason(date) {
+      const key = ymd(date);
+      return SEASONS.find(s => key >= s.start && key <= s.end) || null;
+    }
+    function schedulePack(date) {
+      const city = CITIES[cityId];
+      if (!city || city.mode !== "clock") return null;
+      return activeSeason(date)?.id === "ramadan" && city.ramadan ? city.ramadan : city.regular;
+    }
+    function currentSchedule(date) {
+      const pack = schedulePack(date);
+      return pack ? pack[truckType] : null;
+    }
+    function toMin(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function formatHMS(totalSec) {
+      const s = Math.max(0, totalSec);
+      return `${pad(Math.floor(s/3600))}:${pad(Math.floor((s%3600)/60))}:${pad(s%60)}`;
+    }
+    function intervalsFor(date) {
+      const sch = currentSchedule(date);
+      return (sch && sch.days[date.getDay()]) || [];
+    }
+    function isBanned(date) {
+      const mins = date.getHours() * 60 + date.getMinutes();
+      return intervalsFor(date).some(iv => {
+        const a = toMin(iv.start), b = toMin(iv.end);
+        return b >= a ? (mins >= a && mins < b) : (mins >= a || mins < b);
+      });
+    }
+    function nextChange(date) {
+      const start = new Date(date);
+      for (let i = 1; i < 60 * 24 * 2; i++) {
+        const t = new Date(start.getTime() + i * 60000);
+        t.setSeconds(0, 0);
+        if (isBanned(t) !== isBanned(date)) return t;
+      }
+      return new Date(start.getTime() + 3600000);
+    }
+    function polar(cx, cy, r, angleDeg) {
+      const a = (angleDeg - 90) * Math.PI / 180;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    }
+    function describeArc(startMin12, endMin12, r) {
+      const startAngle = (startMin12 / 60) * 30;
+      const endAngle = (endMin12 / 60) * 30;
+      let sweep = endAngle - startAngle;
+      if (sweep <= 0) sweep += 360;
+      const large = sweep > 180 ? 1 : 0;
+      const [sx, sy] = polar(200, 200, r, startAngle);
+      const [ex, ey] = polar(200, 200, r, endAngle);
+      return `M ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey}`;
+    }
+    function splitTo12(start, end) {
+      const parts = end >= start ? [[start, end]] : [[start, 24*60],[0,end]];
+      const out = [];
+      parts.forEach(([s,e]) => {
+        for (let t = s; t < e; ) {
+          const noon = t < 12*60 ? 12*60 : 24*60;
+          const sliceEnd = Math.min(e, noon);
+          const isPM = t >= 12*60;
+          out.push({ bucket: isPM ? "pm" : "am", a: t % (12*60), b: sliceEnd % (12*60) === 0 && sliceEnd !== t ? 12*60 : sliceEnd % (12*60) });
+          t = sliceEnd;
+        }
+      });
+      return out.filter(x => x.b !== x.a);
+    }
+    function drawTicks() {
+      const g = document.getElementById("ticks");
+      if (!g) return;
+      g.innerHTML = "";
+      const dark = document.body.getAttribute("data-theme") === "dark";
+      const ink = dark ? "#f4f6fb" : "#223267";
+      for (let i = 1; i <= 12; i++) {
+        const ang = i * 30;
+        const [x1,y1] = polar(200,200,152,ang);
+        const [x2,y2] = polar(200,200,166,ang);
+        const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+        line.setAttribute("x1",x1); line.setAttribute("y1",y1);
+        line.setAttribute("x2",x2); line.setAttribute("y2",y2);
+        line.setAttribute("stroke", ink); line.setAttribute("stroke-width","2.4");
+        g.appendChild(line);
+        const [tx,ty] = polar(200,200,132,ang);
+        const text = document.createElementNS("http://www.w3.org/2000/svg","text");
+        text.setAttribute("x", tx); text.setAttribute("y", ty + 6);
+        text.setAttribute("text-anchor","middle"); text.setAttribute("fill", ink);
+        text.setAttribute("font-size","18"); text.setAttribute("font-weight","700");
+        text.setAttribute("font-family","Readex Pro, sans-serif");
+        text.textContent = i;
+        g.appendChild(text);
+      }
+    }
+    function drawBanArcs(date) {
+      const amG = document.getElementById("amArc");
+      const pmG = document.getElementById("pmArc");
+      if (!amG || !pmG) return;
+      amG.innerHTML = ""; pmG.innerHTML = "";
+      if (!CITIES[cityId] || CITIES[cityId].mode !== "clock") return;
+      intervalsFor(date).forEach(item => {
+        splitTo12(toMin(item.start), toMin(item.end)).forEach(seg => {
+          const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+          path.setAttribute("d", describeArc(seg.a, seg.b, seg.bucket === "pm" ? 176 : 158));
+          path.setAttribute("fill","none");
+          path.setAttribute("stroke", seg.bucket === "pm" ? "#d64545" : "#ec6d4c");
+          path.setAttribute("stroke-width", seg.bucket === "pm" ? "12" : "10");
+          (seg.bucket === "pm" ? pmG : amG).appendChild(path);
+        });
+      });
+    }
+    function setHands(date) {
+      const h = date.getHours() % 12;
+      const m = date.getMinutes();
+      const s = date.getSeconds();
+      const hourAngle = (h + m/60 + s/3600) * 30;
+      const minuteAngle = (m + s/60) * 6;
+      const secondAngle = s * 6;
+      document.getElementById("hourHand").setAttribute("transform", `rotate(${hourAngle} 200 200)`);
+      document.getElementById("minuteHand").setAttribute("transform", `rotate(${minuteAngle} 200 200)`);
+      document.getElementById("secondHand").setAttribute("transform", `rotate(${secondAngle} 200 200)`);
+    }
+    function renderScheduleTable() {
+      const body = document.getElementById("schedBody");
+      const city = CITIES[cityId];
+      const now = nowRiyadh();
+      const season = activeSeason(now);
+      const banner = document.getElementById("seasonBanner");
+      document.getElementById("sourceNote").textContent = city.source || "";
+      document.getElementById("tableTitle").textContent = "جدول " + city.name;
+
+      if (city.mode === "season") {
+        banner.className = "banner " + (season ? season.id : "");
+        banner.textContent = season
+          ? `الآن داخل ${season.label}. هذا الموسم لا يستخدم ساعات منع الرياض/جدة/الشرقية.`
+          : "الوضع الحالي خارج موسم الحج ورمضان. لا توجد ساعة حظر يومية معتمدة لهذه المدينة.";
+        body.innerHTML = `
+          <tr><td>رمضان</td><td>تنظيم مواسم وتصاريح — ليس جدول الحظر الحالي</td></tr>
+          <tr><td>الحج</td><td>مسارات وتصاريح دخول للمشاعر — ليس جدول الحظر الحالي</td></tr>
+          <tr><td>بقية السنة</td><td>التزام بتعليمات مرور المنطقة وهيئة النقل</td></tr>`;
+        document.getElementById("todayBars").innerHTML = "";
+        document.getElementById("specialNote").textContent =
+          city.name + ": مواسم الحج ورمضان لا تشمل ساعات المنع الحالية المعروضة لمدن الرياض وجدة والشرقية. أي منع إضافي يصدر بتعميم مستقل.";
+        return;
+      }
+
+      banner.className = "banner " + (season ? season.id : "");
+      banner.textContent = season && season.id === "ramadan"
+        ? "الطبقة اليومية شغالة + طبقة رمضان مفعّلة الآن حتى 20 مارس 2026."
+        : season && season.id === "hajj"
+          ? "الطبقة اليومية شغالة + موسم الحج يضيف تصاريح ومسارات فوق ساعات المنع الحالية."
+          : "الطبقة الحالية: ساعات المنع اليومية. التغييرات الموسمية لرمضان والحج تظهر تلقائيًا في وقتها.";
+
+      const sch = currentSchedule(now);
+      body.innerHTML = "";
+      const today = now.getDay();
+      for (let d = 0; d < 7; d++) {
+        const ivs = sch.days[d] || [];
+        const tr = document.createElement("tr");
+        if (d === today) tr.style.background = "rgba(236,109,76,.08)";
+        tr.innerHTML = `<td>${DAY_NAMES[d]}${d===today ? " • اليوم" : ""}</td><td style="direction:ltr;text-align:left">${ivs.length ? ivs.map(x => x.start+" → "+x.end).join("  |  ") : "لا منع"}</td>`;
+        body.appendChild(tr);
+      }
+      const marks = new Set([0, 24*60]);
+      (sch.days[today] || []).forEach(item => { marks.add(toMin(item.start) % (24*60)); marks.add(toMin(item.end) % (24*60) || 24*60); });
+      const pts = [...marks].sort((a,b)=>a-b);
+      let html = `<div class="bar">`;
+      for (let i = 0; i < pts.length-1; i++) {
+        const mid = (pts[i]+pts[i+1])/2;
+        const dummy = new Date(now);
+        dummy.setHours(Math.floor(mid/60), mid%60, 0, 0);
+        const banned = isBanned(dummy);
+        const w = ((pts[i+1]-pts[i])/(24*60))*100;
+        html += `<div style="width:${w}%;background:${banned ? "var(--red)" : "var(--green)"}"></div>`;
+      }
+      const nowPct = ((now.getHours()*60 + now.getMinutes()) / (24*60)) * 100;
+      html += `<div class="now-tick" style="left:${nowPct}%"></div></div>`;
+      document.getElementById("todayBars").innerHTML = `
+        <div class="timeline">
+          <div class="hour-scale">
+            <span>00</span><span>03</span><span>06</span><span>09</span>
+            <span>12</span><span>15</span><span>18</span><span>21</span><span>24</span>
+          </div>
+          ${html}
+        </div>`;
+      document.getElementById("specialNote").innerHTML =
+        cityId === "makkah" || cityId === "madinah"
+          ? "<b>التغيير الموسمي المتوقع:</b> رمضان والحج يضيفان تصاريح دخول ومسارات إغلاق فوق ساعات الذروة اليومية، وقد يشدّدان المنع حسب تعميم مرور المنطقة."
+          : "<b>التغيير الموسمي المتوقع:</b> في رمضان تتبدل ساعات المنع حسب إعلان المرور. في الحج تبقى الساعة اليومية مع احتمال تعميم إضافي للطرق والمداخل.";
+    }
+    function tick() {
+      if (!cityId) return;
+      const now = nowRiyadh();
+      const city = CITIES[cityId];
+      const h12 = now.getHours() % 12 || 12;
+      const am = now.getHours() < 12;
+      document.getElementById("digital12").innerHTML = `${pad(h12)}:${pad(now.getMinutes())}:${pad(now.getSeconds())} <span class="ampm">${am ? "ص" : "م"}</span>`;
+      document.getElementById("digital24").innerHTML = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}<span>نظام 24:00 · توقيت السعودية</span>`;
+      try {
+        document.getElementById("dateLine").textContent = new Intl.DateTimeFormat("ar-SA", { weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:TZ }).format(new Date());
+      } catch (e) {}
+      try {
+        document.getElementById("dayLine").textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", { weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:TZ }).format(new Date());
+      } catch (e) {}
+      setHands(now);
+      drawBanArcs(now);
+      const box = document.getElementById("statusBox");
+      if (city.mode !== "clock") {
+        const season = activeSeason(now);
+        box.className = "status info";
+        document.getElementById("statusTitle").textContent = season ? "نظام مواسم — " + season.label : "لا ساعة حظر يومية";
+        document.getElementById("statusSub").textContent = "الحج ورمضان لا يستخدمون جدول المنع الحالي لمدن الرياض وجدة والشرقية.";
+        document.getElementById("countdown").textContent = city.name;
+        return;
+      }
+      const banned = isBanned(now);
+      const sch = currentSchedule(now);
+      box.className = "status " + (banned ? "ban" : "ok");
+      document.getElementById("statusTitle").textContent = banned
+        ? "يمنع دخول شاحنات النقل الثقيل"
+        : "يُسمح بدخول شاحنات النقل الثقيل";
+      document.getElementById("statusSub").textContent = `${city.name} · ${sch.label}`;
+      const nxt = nextChange(now);
+      const verb = banned ? "ينتهي المنع بعد" : "يبدأ المنع بعد";
+      document.getElementById("countdown").textContent = `${verb}  ${formatHMS(Math.floor((nxt-now)/1000))}`;
+    }
+    function showPick() {
+      cityId = null;
+      document.getElementById("screenPick").classList.add("active");
+      document.getElementById("screenApp").classList.remove("active");
+      document.getElementById("backBtn").classList.add("hidden");
+      document.getElementById("typeGeneral").classList.add("hidden");
+      document.getElementById("typeService").classList.add("hidden");
+      document.getElementById("headerSub").textContent = "أوقات منع شاحنات النقل الثقيل";
+    }
+    function openCity(id) {
+      cityId = id;
+      const city = CITIES[id];
+      document.getElementById("screenPick").classList.remove("active");
+      document.getElementById("screenApp").classList.add("active");
+      document.getElementById("backBtn").classList.remove("hidden");
+      document.getElementById("headerSub").textContent = city.name + " — منع شاحنات النقل الثقيل";
+      const showTypes = city.mode === "clock";
+      document.getElementById("typeGeneral").classList.toggle("hidden", !showTypes);
+      document.getElementById("typeService").classList.toggle("hidden", !showTypes);
+      drawTicks();
+      renderScheduleTable();
+      tick();
+    }
+
+    document.querySelectorAll(".city-card").forEach(card => {
+      card.addEventListener("click", () => openCity(card.getAttribute("data-city")));
+    });
+    document.getElementById("backBtn").addEventListener("click", showPick);
+    document.getElementById("typeGeneral").addEventListener("click", () => {
+      truckType = "general";
+      document.getElementById("typeGeneral").classList.add("active");
+      document.getElementById("typeService").classList.remove("active");
+      renderScheduleTable(); tick();
+    });
+    document.getElementById("typeService").addEventListener("click", () => {
+      truckType = "service";
+      document.getElementById("typeService").classList.add("active");
+      document.getElementById("typeGeneral").classList.remove("active");
+      renderScheduleTable(); tick();
+    });
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const dark = document.body.getAttribute("data-theme") === "dark";
+      document.body.setAttribute("data-theme", dark ? "light" : "dark");
+      drawTicks();
+    });
+
+    setInterval(() => { try { tick(); } catch (e) {} }, 250);
+  })();
+  </script>
+</body>
+</html>
